@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🇻🇳 Saigon Trip Checklist</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#C0392B; --gold:#C9933A; --cream:#FAF7F2; --dark:#1C1208; --light:#EDE4D8; --green:#2E7D52; --muted:#9E8C78; --done-bg:#F0EBE3; --done-text:#B0A090; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { background:var(--cream); color:var(--dark); font-family:'DM Sans',sans-serif; min-height:100vh; padding-bottom:80px; }
+  .hero { background:var(--dark); padding:40px 20px 32px; text-align:center; position:relative; overflow:hidden; }
+  .hero::before { content:''; position:absolute; inset:0; background:repeating-linear-gradient(45deg,transparent,transparent 30px,rgba(192,57,43,0.06) 30px,rgba(192,57,43,0.06) 31px); }
+  .hero-flag { font-size:40px; margin-bottom:8px; }
+  .hero h1 { font-family:'Playfair Display',serif; color:#fff; font-size:clamp(24px,7vw,36px); letter-spacing:2px; margin-bottom:6px; }
+  .hero-sub { color:var(--gold); font-size:13px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:20px; }
+  .progress-wrap { background:rgba(255,255,255,0.1); border-radius:20px; height:8px; max-width:320px; margin:0 auto 8px; overflow:hidden; }
+  .progress-bar { height:100%; background:linear-gradient(90deg,var(--red),var(--gold)); border-radius:20px; transition:width 0.4s ease; width:0%; }
+  .progress-text { color:rgba(255,255,255,0.6); font-size:12px; }
+  .progress-text span { color:var(--gold); font-weight:600; }
+  .reset-wrap { text-align:center; padding:14px 20px 0; }
+  .reset-btn { background:none; border:1px solid var(--light); color:var(--muted); font-size:11px; font-family:'DM Sans',sans-serif; padding:5px 14px; border-radius:20px; cursor:pointer; }
+  .reset-btn:hover { border-color:var(--red); color:var(--red); }
+  .tabs { display:flex; overflow-x:auto; background:var(--dark); padding:0 16px; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex-shrink:0; padding:10px 14px; color:rgba(255,255,255,0.45); font-size:11px; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; }
+  .tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+  .section { display:none; padding:0 16px; max-width:600px; margin:0 auto; }
+  .section.active { display:block; }
+  .day-header { margin-top:24px; margin-bottom:4px; padding-bottom:8px; border-bottom:2px solid var(--red); }
+  .day-header h2 { font-family:'Playfair Display',serif; font-size:20px; color:var(--red); }
+  .day-header p { font-size:12px; color:var(--muted); margin-top:2px; }
+  .block-label { font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); margin-top:16px; margin-bottom:6px; padding-left:4px; }
+  .item { display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border-radius:10px; margin-bottom:6px; background:#fff; border:1.5px solid var(--light); cursor:pointer; transition:all 0.25s ease; user-select:none; -webkit-user-select:none; }
+  .item:active { transform:scale(0.98); }
+  .item.done { background:var(--done-bg); border-color:#DDD5CC; }
+  .checkbox { width:22px; height:22px; border:2px solid var(--light); border-radius:6px; flex-shrink:0; margin-top:1px; display:flex; align-items:center; justify-content:center; transition:all 0.25s; background:#fff; }
+  .item.done .checkbox { background:var(--green); border-color:var(--green); }
+  .checkmark { color:#fff; font-size:13px; font-weight:700; opacity:0; transition:opacity 0.2s; }
+  .item.done .checkmark { opacity:1; }
+  .item-body { flex:1; min-width:0; }
+  .item-name { font-size:14px; font-weight:600; color:var(--dark); transition:all 0.25s; line-height:1.3; }
+  .item.done .item-name { text-decoration:line-through; color:var(--done-text); }
+  .item-detail { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.4; transition:all 0.25s; }
+  .item.done .item-detail { color:#C8BEB4; }
+  .item-time { font-size:10px; font-weight:600; color:var(--red); letter-spacing:0.5px; margin-bottom:2px; transition:all 0.25s; }
+  .item.done .item-time { color:var(--done-text); }
+  .alt-badge { display:inline-block; background:#FFF3E0; color:#E67E22; font-size:10px; font-weight:600; padding:1px 7px; border-radius:10px; margin-bottom:3px; }
+  .res-badge { display:inline-block; background:#FDECEA; color:var(--red); font-size:10px; font-weight:600; padding:1px 7px; border-radius:10px; margin-bottom:3px; }
+  .opt-badge { display:inline-block; background:#EEF2FF; color:#4361EE; font-size:10px; font-weight:600; padding:1px 7px; border-radius:10px; margin-bottom:3px; }
+  .tip-box { background:#F0FAF5; border-left:3px solid var(--green); border-radius:0 8px 8px 0; padding:8px 10px; margin:4px 0 8px; font-size:11.5px; color:#3A7A5A; line-height:1.5; }
+  .tip-box strong { font-weight:600; }
+  .dos-box { background:#F0FAF5; border-left:3px solid #27AE60; border-radius:0 8px 8px 0; padding:10px 12px; margin:4px 0 6px; font-size:12px; color:#1A5C3A; line-height:1.7; }
+  .donts-box { background:#FEF0EE; border-left:3px solid var(--red); border-radius:0 8px 8px 0; padding:10px 12px; margin:4px 0 6px; font-size:12px; color:#7A2020; line-height:1.7; }
+  .dos-box p, .donts-box p { margin-bottom:4px; }
+  .emoji-tag { font-size:16px; flex-shrink:0; margin-top:1px; }
+  .bottom-hint { position:fixed; bottom:0; left:0; right:0; background:var(--dark); padding:10px 20px; text-align:center; font-size:11px; color:rgba(255,255,255,0.4); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-flag">🇻🇳</div>
+  <h1>SAIGON TRIP</h1>
+  <div class="hero-sub">Feb 28 – Mar 3, 2025  ·  Mary Ann & AJ Marinas</div>
+  <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-text"><span id="doneCount">0</span> of <span id="totalCount">0</span> checked off</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('day1')">Day 1 · Feb 28</div>
+  <div class="tab" onclick="showTab('day2')">Day 2 · Mar 1</div>
+  <div class="tab" onclick="showTab('day3')">Day 3 · Mar 2</div>
+  <div class="tab" onclick="showTab('day4')">Day 4 · Mar 3</div>
+  <div class="tab" onclick="showTab('food')">🍜 Food</div>
+  <div class="tab" onclick="showTab('fashion')">👗 Fashion</div>
+  <div class="tab" onclick="showTab('tips')">💡 Do's & Don'ts</div>
+</div>
+
+<div class="reset-wrap">
+  <button class="reset-btn" onclick="resetAll()">↺ Reset all</button>
+</div>
+
+<!-- DAY 1 -->
+
+<div class="section active" id="day1">
+  <div class="day-header">
+    <h2>Day 1 — Saturday, Feb 28</h2>
+    <p>Book Street · May's Fitting · Apartment Cafe · Museums · Sunset</p>
+  </div>
+
+  <div class="block-label">🍳 Breakfast — Near Airbnb</div>
+  <div class="tip-box"><strong>Sleep in!</strong> You arrived late. No rush — aim to be out by 9 AM.</div>
+  <div class="item" id="i-vc" onclick="toggle('i-vc')">
+    <div class="emoji-tag">🥇</div>
+    <div class="item-body"><div class="item-time">9:00 AM · 1 MIN WALK</div><div class="item-name">Vegan Corner Saigon</div><div class="item-detail">43 Nguyễn Văn Giai — literally next door. Cosy, great eggs & coffee.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-ve" onclick="toggle('i-ve')">
+    <div class="emoji-tag">🥈</div>
+    <div class="item-body"><div class="alt-badge">IF OPTION 1 FULL</div><div class="item-time">9:00 AM · 5 MIN WALK</div><div class="item-name">The Vintage Emporium</div><div class="item-detail">95B Nguyễn Văn Thủ, Da Kao — gorgeous vintage interior, Eggs Benedict, French toast.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">📚 Mid-Morning — Book Street</div>
+  <div class="item" id="i-book" onclick="toggle('i-book')">
+    <div class="emoji-tag">📚</div>
+    <div class="item-body"><div class="item-time">9:30 AM · 5 MIN WALK</div><div class="item-name">Nguyễn Văn Bình Book Street</div><div class="item-detail">Charming pedestrian book street — booksellers, vintage stalls, little cafes. Grab a ca phe while browsing!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">✂️ Mid-Morning — May's Boutique</div>
+  <div class="tip-box"><strong>Do this TODAY!</strong> Start the 1-day tailoring clock. WhatsApp 0931 233 315 before leaving Airbnb.</div>
+  <div class="item" id="i-may" onclick="toggle('i-may')">
+    <div class="emoji-tag">✂️</div>
+    <div class="item-body"><div class="item-time">10:30 AM · 10 MIN WALK / 2 MIN GRAB</div><div class="item-name">May's Boutique — Fitting & Order</div><div class="item-detail">23 Lưu Văn Lang St, District 1. Get measured, pick fabrics, place custom order. WhatsApp: 0931 233 315.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">☕ Late Morning — Apartment Cafe</div>
+  <div class="item" id="i-apt" onclick="toggle('i-apt')">
+    <div class="emoji-tag">☕</div>
+    <div class="item-body"><div class="item-time">11:30 AM · 10 MIN WALK / 5 MIN GRAB</div><div class="item-name">The Apartment Cafe (42 Nguyễn Huệ)</div><div class="item-detail">Iconic 9-floor building. Go to top first, walk down. Order a ca phe sua da. Nguyen Hue Walking Street.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍜 Lunch</div>
+  <div class="item" id="i-bm" onclick="toggle('i-bm')">
+    <div class="emoji-tag">🥖</div>
+    <div class="item-body"><div class="item-time">1:00 PM · 5 MIN GRAB</div><div class="item-name">Banh Mi Huynh Hoa</div><div class="item-detail">Le Thi Rieng St — legendary stuffed banh mi. Queue moves fast, always worth it!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🏛️ Afternoon — Museums & Culture</div>
+  <div class="item" id="i-war" onclick="toggle('i-war')">
+    <div class="emoji-tag">🏺</div>
+    <div class="item-body"><div class="item-time">2:00 PM · 10 MIN GRAB · 40,000 VND</div><div class="item-name">War Remnants Museum</div><div class="item-detail">28 Võ Văn Tần, District 3. Powerful, must-see, ~1.5 hrs. Start from top floor. Very graphic — open heart required.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-palace" onclick="toggle('i-palace')">
+    <div class="emoji-tag">🏛️</div>
+    <div class="item-body"><div class="item-time">3:30 PM · 5 MIN WALK from museum</div><div class="item-name">Independence Palace</div><div class="item-detail">Reunification Palace — iconic landmark. Explore grand interiors and grounds. ~45 min.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-hcmmuseum" onclick="toggle('i-hcmmuseum')">
+    <div class="emoji-tag">🏛️</div>
+    <div class="item-body"><div class="item-time">4:30 PM · 10 MIN GRAB · 30,000 VND</div><div class="item-name">Ho Chi Minh City Museum</div><div class="item-detail">65 Ly Tu Trong, District 1. Beautiful yellow French colonial building. HCMC history from pre-colonial times. Less crowded, very photogenic!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-postoffice" onclick="toggle('i-postoffice')">
+    <div class="emoji-tag">🏤</div>
+    <div class="item-body"><div class="item-time">5:00 PM · 5 MIN WALK from HCMC Museum</div><div class="item-name">Saigon Central Post Office 📸 TikTok Gem</div><div class="item-detail">2 Cong xa Paris, District 1. Stunning Eiffel-designed colonial hall with huge Ho Chi Minh portrait. Vintage phone booths, gorgeous vaulted ceiling. Free entry — an absolute must-see photo stop!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-aodai" onclick="toggle('i-aodai')">
+    <div class="emoji-tag">👘</div>
+    <div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-time">5:30 PM · WALK (near Independence Palace)</div><div class="item-name">Ao Dai Rental & Photos</div><div class="item-detail">Only if you have energy! Budget ~300,000–500,000 VND for 1–2 hrs. Skip if tired and head to Silverland.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍹 Late Afternoon</div>
+  <div class="item" id="i-silver" onclick="toggle('i-silver')">
+    <div class="emoji-tag">🍹</div>
+    <div class="item-body"><div class="item-time">5:30 PM · 10 MIN GRAB</div><div class="item-name">Silverland Ben Thanh — Rooftop Drinks</div><div class="item-detail">Cocktail or coffee. Posh, relaxed, no reservation needed. Smart-casual dress.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🌅 Evening</div>
+  <div class="item" id="i-sunset" onclick="toggle('i-sunset')">
+    <div class="emoji-tag">🌅</div>
+    <div class="item-body"><div class="item-time">6:30 PM · 10 MIN GRAB · FREE</div><div class="item-name">Saigon River Sunset — Bach Dang Wharf</div><div class="item-detail">Walk along the river as the city glows golden. One of HCMC's best free experiences.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-bun" onclick="toggle('i-bun')">
+    <div class="emoji-tag">🍜</div>
+    <div class="item-body"><div class="item-time">7:30 PM</div><div class="item-name">Dinner: Bun Thit Nuong</div><div class="item-detail">Grilled pork noodles street food. Ask your Airbnb host Ann for her personal pick!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-buivien" onclick="toggle('i-buivien')">
+    <div class="emoji-tag">🌙</div>
+    <div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-time">9:00 PM · 5 MIN GRAB</div><div class="item-name">Bui Vien Walking Street</div><div class="item-detail">Lively night street — casual beer, street food, people-watching.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+</div>
+
+<!-- DAY 2 -->
+
+<div class="section" id="day2">
+  <div class="day-header">
+    <h2>Day 2 — Sunday, Mar 1 🛍️</h2>
+    <p>FASHION SHOPPING DAY · Boutique Crawl · Pho Lunch · Night Bus</p>
+  </div>
+
+  <div class="block-label">🍳 Breakfast — 8 AM Start</div>
+  <div class="tip-box"><strong>Start at 8 AM!</strong> Max shopping time. Wear your cutest outfit — you'll be trying on clothes all day!</div>
+  <div class="item" id="i-d2bfast" onclick="toggle('i-d2bfast')">
+    <div class="emoji-tag">🍱</div>
+    <div class="item-body"><div class="item-time">8:00 AM · 8 MIN GRAB</div><div class="item-name">Nha Hang Ngon — Beautiful Courtyard</div><div class="item-detail">160 Pasteur St, District 3. Gorgeous courtyard, traditional Vietnamese breakfast, non-touristy local crowd. Open from 7:30 AM. A gem!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-d2bfast2" onclick="toggle('i-d2bfast2')">
+    <div class="emoji-tag">🏪</div>
+    <div class="item-body"><div class="alt-badge">QUICK OPTION</div><div class="item-time">8:00 AM · WALK</div><div class="item-name">Circle K / 7-Eleven Near Airbnb</div><div class="item-detail">If you want to maximize shopping time — grab a banh mi and coffee to go from the 24hr convenience store nearby.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">👗 Morning & Afternoon — Fashion Boutique Crawl</div>
+  <div class="tip-box">All boutiques ~<strong>10 min Grab</strong> from Airbnb. Visit May's <strong>FIRST</strong> to pick up your Day 1 order!</div>
+  <div class="item" id="i-may2" onclick="toggle('i-may2')">
+    <div class="emoji-tag">✂️</div>
+    <div class="item-body"><div class="item-time">FIRST STOP! · 10 MIN GRAB</div><div class="item-name">May's Boutique — Pick Up Order ✂️</div><div class="item-detail">23 Lưu Văn Lang. Collect Day 1 custom pieces. Check fit, ask for alterations if needed. WhatsApp: 0931 233 315.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-lespoir" onclick="toggle('i-lespoir')"><div class="emoji-tag">👗</div><div class="item-body"><div class="item-name">L'Espoir</div><div class="item-detail">Vietnamese designer — chic, elegant, modern. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="i-huon" onclick="toggle('i-huon')"><div class="emoji-tag">🛍️</div><div class="item-body"><div class="item-name">Huon Boutique</div><div class="item-detail">Stylish and wearable local fashion. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="i-anis" onclick="toggle('i-anis')"><div class="emoji-tag">🌸</div><div class="item-body"><div class="item-name">Anis</div><div class="item-detail">Feminine, contemporary Vietnamese pieces. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="i-colin" onclick="toggle('i-colin')"><div class="emoji-tag">👔</div><div class="item-body"><div class="item-name">Colin</div><div class="item-detail">Local boutique — worth browsing for both of you. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="i-kiss" onclick="toggle('i-kiss')"><div class="emoji-tag">💎</div><div class="item-body"><div class="item-name">Kisserine</div><div class="item-detail">Unique statement pieces. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="i-cocosin" onclick="toggle('i-cocosin')"><div class="emoji-tag">🏠</div><div class="item-body"><div class="item-name">Cocosin</div><div class="item-detail">Vietnamese fashion house — contemporary local design. Great statement pieces. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+
+  <div class="block-label">🍜 Lunch</div>
+  <div class="item" id="i-pho" onclick="toggle('i-pho')">
+    <div class="emoji-tag">🍜</div>
+    <div class="item-body"><div class="item-time">12:30 PM · 5 MIN GRAB</div><div class="item-name">Pho Hoa Pasteur</div><div class="item-detail">One of HCMC's most legendary pho spots. Simple, classic, a true Saigon institution.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">💆 Afternoon — Spa</div>
+  <div class="tip-box"><strong>Book ahead!</strong> Both spas are very popular — message them before your trip. Aim for a ~2:30 PM slot so you're refreshed and glowing for dinner at 7:30 PM. Pick your session length — 60, 90, or 120 min, whatever you feel like on the day!</div>
+  <div class="item" id="i-spa" onclick="toggle('i-spa')">
+    <div class="emoji-tag">💆</div>
+    <div class="item-body"><div class="item-time">2:30 PM · 5 MIN GRAB · BOOK AHEAD</div><div class="item-name">AN's Spa 1 — Traditional Massage & Skincare ⭐ 4.9 (4,942 reviews)</div><div class="item-detail">Hẻm 18Bis/13 Nguyen Thi Minh Khai, District 1 · Open 10 AM–10 PM · Phone: +84 775 170 614 · an-spa.vn. One of HCMC's most-loved spas — traditional Vietnamese massage, hot stone option, skincare treatments. Couples sessions available. They have adorable cats at reception 🐱 Flexible on session: 60, 90, or 120 min — pick what you feel like on the day!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-spa-alt" onclick="toggle('i-spa-alt')">
+    <div class="emoji-tag">🌿</div>
+    <div class="item-body"><div class="alt-badge">ALTERNATIVE</div><div class="item-time">2:30 PM · 5 MIN GRAB</div><div class="item-name">Norah Spa ⭐ 4.9 (4,464 reviews)</div><div class="item-detail">114 Le Thi Hong Gam, District 1 · Open 9:30 AM–11 PM · norahspa.com. Gorgeous, clean, very welcoming — snacks and tea included. Open late so flexible timing. Very popular with Southeast Asian travelers. Book via their website or walk in and check availability.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍽️ Evening — Dinner & Drinks</div>
+  <div class="item" id="i-chang" onclick="toggle('i-chang')">
+    <div class="emoji-tag">🌆</div>
+    <div class="item-body"><div class="res-badge">BOOKED</div><div class="item-time">7:30 PM · 5–10 MIN GRAB FROM SHOPPING · BOOKED</div><div class="item-name">Dinner: Chang Vang Rooftop</div><div class="item-detail">Rooftop dining with city views. Ask for a window/rooftop seat.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-blank" onclick="toggle('i-blank')">
+    <div class="emoji-tag">🍸</div>
+    <div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-time">9:30 PM · 15 MIN GRAB</div><div class="item-name">Blank Lounge — Landmark 81</div><div class="item-detail">Sky-high cocktail bar with panoramic HCMC views. Pricey but spectacular.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+</div>
+
+<!-- DAY 3 -->
+
+<div class="section" id="day3">
+  <div class="day-header">
+    <h2>Day 3 — Monday, Mar 2 🚌</h2>
+    <p>Cu Chi Tunnels → Rose Villa 3 PM → Cong Ca Phe + Pink Church → Night Bus</p>
+  </div>
+
+  <div class="block-label">🌅 Morning — Breakfast Near Airbnb</div>
+  <div class="tip-box"><strong>No group pickup!</strong> Going independently by Grab — leave around 7:30 AM. Grab a quick breakfast first, no rush.</div>
+  <div class="item" id="i-d3bfast1" onclick="toggle('i-d3bfast1')">
+    <div class="emoji-tag">🏪</div>
+    <div class="item-body"><div class="item-time">7:00 AM · 2 MIN WALK · 24HRS</div><div class="item-name">7-Eleven / Circle K Near Airbnb</div><div class="item-detail">Quick and easy before your Grab. Banh mi, coffee to go. Walk outside and grab something fast!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-d3bfast2" onclick="toggle('i-d3bfast2')">
+    <div class="emoji-tag">🍜</div>
+    <div class="item-body"><div class="alt-badge">LOCAL STREET STALL</div><div class="item-time">7:00 AM · WALK outside</div><div class="item-name">Local Pho / Bun Bo Stall on Nguyen Van Giai</div><div class="item-detail">Small local stalls open from 5–6 AM on your street. Walk out and follow the locals — always something good open!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🏛️ 8:30 AM — FITO Museum (Traditional Vietnamese Medicine)</div>
+  <div class="tip-box"><strong>Leave Airbnb by 8 AM</strong> to arrive right as FITO opens at 8:30 AM. Fully air-conditioned — perfect start to the day!</div>
+  <div class="item" id="i-grab-fito" onclick="toggle('i-grab-fito')">
+    <div class="emoji-tag">🚗</div>
+    <div class="item-body"><div class="item-time">8:00 AM · ~15 MIN GRAB</div><div class="item-name">Grab to FITO Museum</div><div class="item-detail">41 Hoang Du Khuong, District 10. ~15 min Grab from Airbnb. Ask driver for "Bao Tang Y Hoc Co Truyen" or just share the address.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-fito" onclick="toggle('i-fito')">
+    <div class="emoji-tag">🏛️</div>
+    <div class="item-body"><div class="item-time">8:30 AM – 9:30 AM · ENTRY: 180,000 VND/person</div><div class="item-name">FITO Museum — Traditional Vietnamese Medicine</div><div class="item-detail">6-floor wooden mansion with 3,000 artifacts on Vietnam's ancient herbal medicine. Guided tour included. Ancient grinders, herb manuscripts, acupuncture tools, snake wine displays. Ends with a FREE lotus & reishi mushroom tea. One of HCMC's most unique and underrated gems!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-grab-cooking" onclick="toggle('i-grab-cooking')">
+    <div class="emoji-tag">🚗</div>
+    <div class="item-body"><div class="item-time">9:30 AM · ~5 MIN GRAB</div><div class="item-name">Grab to Provincial Table Cooking Class</div><div class="item-detail">131/3 Nguyen Thi Minh Khai, District 1. FITO and Provincial Table are super close — only ~5 min Grab apart!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍳 10:00 AM — Provincial Table Cooking Class</div>
+  <div class="tip-box">⭐ 4.8/5 · 216 reviews · 3,000+ booked · <strong>Book on Klook BEFORE your trip</strong> — select March 2 (Monday). It fills up fast!</div>
+  <div class="item" id="i-cooking" onclick="toggle('i-cooking')">
+    <div class="emoji-tag">🍳</div>
+    <div class="item-body"><div class="res-badge">PRE-BOOK ON KLOOK · MARCH 2</div><div class="item-time">10:00 AM – 12:30 PM · 131/3 Nguyen Thi Minh Khai, District 1</div><div class="item-name">Provincial Table Cooking Class + Market Tour</div><div class="item-detail">Immersive market tour → handpick fresh ingredients → hands-on cooking class → eat what you made! Authentic Vietnamese dishes, expert chefs, includes a cookbook to take home. One of HCMC's top-rated cultural experiences!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">😴 Rest Before Rose Villa</div>
+  <div class="tip-box"><strong>Rest up!</strong> Full morning done — head back to Airbnb, freshen up, change into your new boutique outfits, and arrive at Rose Villa looking your best!</div>
+  <div class="item" id="i-rest" onclick="toggle('i-rest')">
+    <div class="emoji-tag">🛏️</div>
+    <div class="item-body"><div class="item-time">1:00 PM · AIRBNB</div><div class="item-name">Rest + Freshen Up + New Outfit!</div><div class="item-detail">Wash off, rest up, change into your beautiful new boutique clothes for Rose Villa 💄</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🔄 Alternative Morning — Cu Chi Tunnels (If You Prefer History!)</div>
+  <div class="tip-box">⚠️ Prefer Cu Chi Tunnels over the museum + cooking class? Follow this plan instead. <strong>Go independently by Grab</strong> — skip the group tour. No forced shopping stops, no crowds, cheaper! ⚠️ Cu Chi is outdoors — if mainit, stick to the FITO + cooking class plan above!</div>
+  <div class="item" id="i-grab-cuchi" onclick="toggle('i-grab-cuchi')">
+    <div class="emoji-tag">🚗</div>
+    <div class="item-body"><div class="alt-badge">ALTERNATIVE PLAN</div><div class="item-time">7:30 AM · ~45 MIN GRAB</div><div class="item-name">Grab Direct to Cu Chi Tunnels</div><div class="item-detail">Book a Grab car (not bike) — ~40 km from District 1. Cost ~150,000–200,000 VND each way. Ask driver for Ben Dinh entrance (smaller and less crowded than Ben Duoc!).</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-cuchi" onclick="toggle('i-cuchi')">
+    <div class="emoji-tag">🕳️</div>
+    <div class="item-body"><div class="alt-badge">ALTERNATIVE PLAN</div><div class="item-time">8:30 AM – 12:00 PM · TICKETS AT GATE</div><div class="item-name">Cu Chi Tunnels — At Your Own Pace</div><div class="item-detail">Gate tickets: 125,000 VND/person (~₱280). English audio guide available at entrance. Explore the underground network, wartime exhibits, crawl the tunnels — no guide rushing you!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-grab-back" onclick="toggle('i-grab-back')">
+    <div class="emoji-tag">🚗</div>
+    <div class="item-body"><div class="alt-badge">ALTERNATIVE PLAN</div><div class="item-time">12:00 PM · ~45 MIN GRAB BACK</div><div class="item-name">Grab Back + Com Tam Lunch</div><div class="item-detail">Head back to District 1. Stop for Com Tam (Ba Ghien Broken Rice) — broken rice + grilled pork + egg. HCMC's most iconic lunch. Then head to Airbnb to rest before Rose Villa at 3 PM.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🌹 Afternoon — Rose Villa (REVISE RESERVATION TO 3 PM)</div>
+  <div class="tip-box"><strong>Revise your reservation to 3 PM!</strong> The afternoon light in the garden is stunning. Perfect for photos in your new outfits.</div>
+  <div class="item" id="i-rose" onclick="toggle('i-rose')">
+    <div class="emoji-tag">🌹</div>
+    <div class="item-body"><div class="res-badge">RESERVATION — REVISE TO 3 PM</div><div class="item-time">3:00 PM · 10 MIN GRAB</div><div class="item-name">Rose Villa Restaurant</div><div class="item-detail">Vietnamese fine dining in a stunning heritage villa. Request garden or outdoor table. Romantic afternoon dining — golden afternoon light is magical here!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-rose-b1" onclick="toggle('i-rose-b1')">
+    <div class="emoji-tag">🐟</div>
+    <div class="item-body"><div class="alt-badge">IF ROSE VILLA FULL</div><div class="item-name">Oasis Cafe (Koi Fish)</div><div class="item-detail">Beautiful koi fish pond, serene non-touristy setting, romantic and aesthetic. A hidden gem for an afternoon meal. District 1–3.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-rose-b2" onclick="toggle('i-rose-b2')">
+    <div class="emoji-tag">🌿</div>
+    <div class="item-body"><div class="alt-badge">OPTION 2 IF FULL</div><div class="item-name">The Deck Saigon</div><div class="item-detail">38A Nguyen U Di — beautiful riverside terrace, lush garden. Elegant but relaxed. ~20 min Grab. Stunning afternoon setting.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🌅 Sunset — Cong Ca Phe + Pink Church</div>
+  <div class="tip-box"><strong>They are across from each other!</strong> Visit Pink Church first at golden hour (5 PM), then coffee at Cong Ca Phe right across the street.</div>
+  <div class="item" id="i-pinkchurch" onclick="toggle('i-pinkchurch')">
+    <div class="emoji-tag">⛪</div>
+    <div class="item-body"><div class="item-time">5:00 PM · SHORT GRAB · GOLDEN HOUR</div><div class="item-name">Tan Dinh Church (Pink Church) — First!</div><div class="item-detail">Famous bubblegum-pink Catholic church. Visit in daylight at golden hour for the BEST light and photos. Stunning in person!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-congca" onclick="toggle('i-congca')">
+    <div class="emoji-tag">🥥</div>
+    <div class="item-body"><div class="item-time">5:30 PM · WALK (across from church!)</div><div class="item-name">Cong Ca Phe — Tan Dinh Branch</div><div class="item-detail">Retro communist-era aesthetic, very photogenic. Order the ca phe cot dua (coconut coffee). Right across from the Pink Church!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🌙 Night — Night Bus City Tour</div>
+  <div class="item" id="i-nightbus3" onclick="toggle('i-nightbus3')">
+    <div class="emoji-tag">🚌</div>
+    <div class="item-body"><div class="item-time">7:30 PM · BUY NIGHT PASS</div><div class="item-name">Night Hop-On Hop-Off Double Decker Bus</div><div class="item-detail">Buy after Cong Ca Phe near Ben Thanh Market or via Klook. The perfect cap to your biggest day! Sit front of upper deck for best photos.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-d3dinner" onclick="toggle('i-d3dinner')">
+    <div class="emoji-tag">🍽️</div>
+    <div class="item-body"><div class="item-time">9:30 PM · NEAR DROP-OFF</div><div class="item-name">Late Dinner / Street Food</div><div class="item-detail">Grab something light near your drop-off. You've had a massive day — you deserve it!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+</div>
+
+<!-- DAY 4 -->
+
+<div class="section" id="day4">
+  <div class="day-header">
+    <h2>Day 4 — Tuesday, Mar 3 🛍️</h2>
+    <p>Check Out · Souvenirs · Mặn Mòi (RESERVED) · Farewell Dinner</p>
+  </div>
+
+  <div class="block-label">☕ Morning — 8 AM Start</div>
+  <div class="item" id="i-cong" onclick="toggle('i-cong')">
+    <div class="emoji-tag">🥥</div>
+    <div class="item-body"><div class="item-time">8:00 AM · 5 MIN GRAB / 10 MIN WALK</div><div class="item-name">Cong Ca Phe — Coconut Coffee</div><div class="item-detail">Order the ca phe cot dua (coconut coffee). Creamy, cold, completely addictive. This is HCMC in a glass!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-checkout" onclick="toggle('i-checkout')">
+    <div class="emoji-tag">📦</div>
+    <div class="item-body"><div class="item-time">10:30 AM</div><div class="item-name">Check Out + Store Luggage</div><div class="item-detail">Check out at 11 AM. Leave bags in host's locker — luggage-free all day!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🛍️ Mid-Morning — Quick Souvenir Run</div>
+  <div class="item" id="i-benthanh" onclick="toggle('i-benthanh')">
+    <div class="emoji-tag">🏪</div>
+    <div class="item-body"><div class="item-time">11:00 AM · 5 MIN GRAB · ~30 MIN MAX</div><div class="item-name">Ben Thanh Market — Quick Pass</div><div class="item-detail">Last-minute picks: Vietnamese coffee, phin filters, lacquerware, conical hats (Non La). Bargain politely — start at 50% of asking price!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-saigonsq" onclick="toggle('i-saigonsq')">
+    <div class="emoji-tag">🛒</div>
+    <div class="item-body"><div class="item-time">11:30 AM · 3 MIN GRAB FROM BEN THANH</div><div class="item-name">Saigon Square — Fashion & Basics</div><div class="item-detail">Indoor air-conditioned market near Ben Thanh. Great for affordable clothing, bags, and branded-style goods. Much calmer than Ben Thanh!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">⭐ Lunch — RESERVED</div>
+  <div class="tip-box"><strong>Reservation confirmed for Mary Ann & AJ!</strong> Arrive on time — signature dishes until 3 PM only. Tel: 0899 189 218.</div>
+  <div class="item" id="i-manmoi" onclick="toggle('i-manmoi')">
+    <div class="emoji-tag">⭐</div>
+    <div class="item-body"><div class="res-badge">RESERVED</div><div class="item-time">1:00 PM · 10 MIN GRAB</div><div class="item-name">Mặn Mòi Tao Đàn</div><div class="item-detail">34 Võ Văn Tần, District 3 · Michelin Bib Gourmand + Service Award 2025 · 3-floor restaurant with courtyard · Signature dishes until 3 PM only!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍧 Dessert</div>
+  <div class="item" id="i-che" onclick="toggle('i-che')">
+    <div class="emoji-tag">🍧</div>
+    <div class="item-body"><div class="item-time">2:30 PM · 5 MIN GRAB</div><div class="item-name">Guang Che Ha Ky — Sweet Soups</div><div class="item-detail">Vietnamese sweet soups (che). Cold and refreshing — perfect afternoon treat.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🌳 Quick Afternoon Wander — ~45 min total</div>
+  <div class="tip-box">Tao Dan Park and Tran Quang Dieu Street are very close to each other and to Man Moi — do both in one easy stroll. No rush, just soak in Saigon one last time.</div>
+  <div class="item" id="i-park" onclick="toggle('i-park')">
+    <div class="emoji-tag">🌳</div>
+    <div class="item-body"><div class="item-time">3:00 PM · 5 MIN WALK from Man Moi · ~45 MIN TOTAL</div><div class="item-name">Tao Dan Park → Tran Quang Dieu Street</div><div class="item-detail">Quick stroll through the peaceful tree-lined park, then walk to beautiful Tran Quang Dieu Street for a last coffee. Both within steps of each other — easy, relaxed, real HCMC.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+
+  <div class="block-label">🍽️ Farewell Dinner & Departure</div>
+  <div class="item" id="i-farewell" onclick="toggle('i-farewell')">
+    <div class="emoji-tag">🍛</div>
+    <div class="item-body"><div class="item-time">5:30 PM · 5–10 MIN GRAB</div><div class="item-name">Farewell Dinner: Co Nguyen Xu Quang</div><div class="item-detail">Traditional Vietnamese cuisine. Warm, local, fitting final meal. 34 Vo Van Tan area, District 3.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-farewell2" onclick="toggle('i-farewell2')">
+    <div class="emoji-tag">🌟</div>
+    <div class="item-body"><div class="alt-badge">UPGRADE OPTION</div><div class="item-time">5:30 PM · 5 MIN GRAB</div><div class="item-name">Anan Saigon ★ Michelin — Farewell Splurge</div><div class="item-detail">89 Ton That Dam, District 1. Vietnamese street food elevated to Michelin star level. Beautiful, lively, unforgettable last night. ~₱7,800/person. Book ahead!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-farewell3" onclick="toggle('i-farewell3')">
+    <div class="emoji-tag">🌹</div>
+    <div class="item-body"><div class="alt-badge">OPTION 3</div><div class="item-time">5:30 PM · 10 MIN GRAB</div><div class="item-name">Hoa Tuc Restaurant — Intimate Garden</div><div class="item-detail">74/7 Hai Ba Trung, District 1. Hidden in a restored opium factory — lush courtyard, candlelit, exquisite Vietnamese cuisine. One of HCMC's most romantic farewell dinner settings.</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-luggage" onclick="toggle('i-luggage')">
+    <div class="emoji-tag">🧳</div>
+    <div class="item-body"><div class="item-time">7:30 PM</div><div class="item-name">Collect Luggage from Airbnb Locker</div><div class="item-detail">Head back to pick up bags from host's storage room. Double-check you have everything!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+  <div class="item" id="i-airport" onclick="toggle('i-airport')">
+    <div class="emoji-tag">✈️</div>
+    <div class="item-body"><div class="item-time">8:30 PM · 20–45 MIN GRAB</div><div class="item-name">Grab to Tan Son Nhat Airport (SGN)</div><div class="item-detail">Flight 5J752 departs 12:35 AM for Manila. Arriving by 9:30 PM gives you ~3 hrs to check in, clear immigration, and relax at the gate. No rushing!</div></div>
+    <div class="checkbox"><span class="checkmark">✓</span></div>
+  </div>
+</div>
+
+<!-- FOOD TAB -->
+
+<div class="section" id="food">
+  <div class="day-header"><h2>🍜 Food Master List</h2><p>Tap to check off as you eat your way through Saigon!</p></div>
+
+  <div class="block-label">Breakfast & Cafes</div>
+  <div class="item" id="f-vc" onclick="toggle('f-vc')"><div class="emoji-tag">🥇</div><div class="item-body"><div class="item-name">Vegan Corner Saigon</div><div class="item-detail">Day 1 · 1 min walk from Airbnb</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-ve" onclick="toggle('f-ve')"><div class="emoji-tag">🥈</div><div class="item-body"><div class="alt-badge">BACKUP</div><div class="item-name">The Vintage Emporium</div><div class="item-detail">Day 1 backup · 5 min walk</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-ngon" onclick="toggle('f-ngon')"><div class="emoji-tag">🍱</div><div class="item-body"><div class="item-name">Nha Hang Ngon</div><div class="item-detail">Day 2 breakfast · Beautiful courtyard · 8 min Grab · Non-touristy gem!</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-cong" onclick="toggle('f-cong')"><div class="emoji-tag">🥥</div><div class="item-body"><div class="item-name">Cong Ca Phe</div><div class="item-detail">Day 3 sunset (Tan Dinh) + Day 4 breakfast · Coconut coffee = life</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-apt" onclick="toggle('f-apt')"><div class="emoji-tag">☕</div><div class="item-body"><div class="item-name">Apartment Cafe (42 Nguyen Hue)</div><div class="item-detail">Day 1 late morning · 9 floors of cafes</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+
+  <div class="block-label">Street Food & Local Eats</div>
+  <div class="item" id="f-bm" onclick="toggle('f-bm')"><div class="emoji-tag">🥖</div><div class="item-body"><div class="item-name">Banh Mi Huynh Hoa</div><div class="item-detail">Day 1 lunch · Legendary stuffed banh mi · 5 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-ct" onclick="toggle('f-ct')"><div class="emoji-tag">🍚</div><div class="item-body"><div class="item-name">Com Tam (Ba Ghien Broken Rice)</div><div class="item-detail">Day 3 post-Cu Chi lunch · HCMC staple · 5 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-pho" onclick="toggle('f-pho')"><div class="emoji-tag">🍜</div><div class="item-body"><div class="item-name">Pho Hoa Pasteur</div><div class="item-detail">Day 2 lunch · Institution-level pho · 5 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-che" onclick="toggle('f-che')"><div class="emoji-tag">🍧</div><div class="item-body"><div class="item-name">Guang Che Ha Ky</div><div class="item-detail">Day 4 dessert · Vietnamese sweet soups · 5 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-bun" onclick="toggle('f-bun')"><div class="emoji-tag">🍜</div><div class="item-body"><div class="item-name">Bun Thit Nuong</div><div class="item-detail">Day 1 street food dinner · Ask Ann your host for her pick!</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+
+  <div class="block-label">Restaurants & Dining</div>
+  <div class="item" id="f-chang" onclick="toggle('f-chang')"><div class="emoji-tag">🌆</div><div class="item-body"><div class="res-badge">BOOKED</div><div class="item-name">Chang Vang Rooftop</div><div class="item-detail">Day 2 dinner · BOOKED · 5–10 min Grab · Ask for rooftop window seat</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-blank" onclick="toggle('f-blank')"><div class="emoji-tag">🍸</div><div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-name">Blank Lounge — Landmark 81</div><div class="item-detail">Day 2 night · Sky-high cocktail bar · 15 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-rose" onclick="toggle('f-rose')"><div class="emoji-tag">🌹</div><div class="item-body"><div class="res-badge">REVISE TO 3 PM</div><div class="item-name">Rose Villa Restaurant</div><div class="item-detail">Day 3 — 3 PM · Heritage villa · REVISE RESERVATION · 10 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-oasis" onclick="toggle('f-oasis')"><div class="emoji-tag">🐟</div><div class="item-body"><div class="alt-badge">ROSE VILLA BACKUP</div><div class="item-name">Oasis Cafe (Koi Fish)</div><div class="item-detail">Serene koi pond, romantic, aesthetic. Non-touristy hidden gem.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-manmoi" onclick="toggle('f-manmoi')"><div class="emoji-tag">⭐</div><div class="item-body"><div class="res-badge">RESERVED</div><div class="item-name">Mặn Mòi Tao Đàn</div><div class="item-detail">Day 4 lunch · Bib Gourmand · 10 min Grab · Arrive on time!</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="f-co" onclick="toggle('f-co')"><div class="emoji-tag">🍛</div><div class="item-body"><div class="item-name">Co Nguyen Xu Quang</div><div class="item-detail">Day 4 farewell dinner · 5–10 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+</div>
+
+<!-- FASHION TAB -->
+
+<div class="section" id="fashion">
+  <div class="day-header"><h2>👗 Fashion & Shopping</h2><p>Day 2 is your FULL shopping day — wear new outfits from Day 2 onwards!</p></div>
+
+  <div class="block-label">Priority Boutiques — District 3 (Day 2)</div>
+  <div class="tip-box"><strong>May's Boutique:</strong> WhatsApp 0931 233 315 before arriving. All District 3 boutiques ~10 min Grab from Airbnb.</div>
+  <div class="item" id="sh-may" onclick="toggle('sh-may')"><div class="emoji-tag">✂️</div><div class="item-body"><div class="item-name">May's Boutique — Custom Tailoring</div><div class="item-detail">23 Lưu Văn Lang · Day 1 fitting → Day 2 pickup · WhatsApp: 0931 233 315</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-le" onclick="toggle('sh-le')"><div class="emoji-tag">👗</div><div class="item-body"><div class="item-name">L'Espoir</div><div class="item-detail">Vietnamese designer — elegant, modern. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-hu" onclick="toggle('sh-hu')"><div class="emoji-tag">🛍️</div><div class="item-body"><div class="item-name">Huon Boutique</div><div class="item-detail">Stylish and wearable. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-an" onclick="toggle('sh-an')"><div class="emoji-tag">🌸</div><div class="item-body"><div class="item-name">Anis</div><div class="item-detail">Feminine, contemporary Vietnamese. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-co" onclick="toggle('sh-co')"><div class="emoji-tag">👔</div><div class="item-body"><div class="item-name">Colin</div><div class="item-detail">Local boutique — good for both. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-ki" onclick="toggle('sh-ki')"><div class="emoji-tag">💎</div><div class="item-body"><div class="item-name">Kisserine</div><div class="item-detail">Unique statement pieces. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-cocosin" onclick="toggle('sh-cocosin')"><div class="emoji-tag">🏠</div><div class="item-body"><div class="item-name">Cocosin</div><div class="item-detail">Vietnamese fashion house — contemporary local design. District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+
+  <div class="block-label">Markets & Shopping</div>
+  <div class="item" id="sh-book" onclick="toggle('sh-book')"><div class="emoji-tag">📚</div><div class="item-body"><div class="item-name">Nguyen Van Binh Book Street</div><div class="item-detail">Day 1 morning · 5 min walk</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-bt" onclick="toggle('sh-bt')"><div class="emoji-tag">🏪</div><div class="item-body"><div class="item-name">Ben Thanh Market</div><div class="item-detail">Day 4 quick souvenir pass — 30 min max. Coffee, phin filters, conical hats. Bargain hard! · 5 min Grab</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-ss" onclick="toggle('sh-ss')"><div class="emoji-tag">🛒</div><div class="item-body"><div class="item-name">Saigon Square ⭐</div><div class="item-detail">Day 4 — right next to Ben Thanh · Air-conditioned indoor market · Great for affordable fashion, bags, branded-style goods · Much calmer than Ben Thanh!</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+
+  <div class="block-label">Also On Your List</div>
+  <div class="item" id="sh-re" onclick="toggle('sh-re')"><div class="emoji-tag">⭐</div><div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-name">Rechic Fashion</div><div class="item-detail">District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-go" onclick="toggle('sh-go')"><div class="emoji-tag">⭐</div><div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-name">Goût de Jun</div><div class="item-detail">District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+  <div class="item" id="sh-ru" onclick="toggle('sh-ru')"><div class="emoji-tag">⭐</div><div class="item-body"><div class="opt-badge">OPTIONAL</div><div class="item-name">Rubies</div><div class="item-detail">District 3.</div></div><div class="checkbox"><span class="checkmark">✓</span></div></div>
+</div>
+
+<!-- DO'S AND DON'TS TAB -->
+
+<div class="section" id="tips">
+  <div class="day-header"><h2>💡 Do's & Don'ts</h2><p>Expert tips for food, fashion & travel in HCMC</p></div>
+
+  <div class="block-label">✅ Food — DO's</div>
+  <div class="dos-box">
+    <p>✅ Eat where locals are eating — packed with Vietnamese = it's good!</p>
+    <p>✅ Try pho for breakfast like locals do — it's traditionally a morning dish.</p>
+    <p>✅ Order com tam (broken rice) — looks simple, tastes extraordinary.</p>
+    <p>✅ Drink ca phe sua da (iced coffee + condensed milk) — a Vietnamese essential.</p>
+    <p>✅ Order ca phe cot dua (coconut coffee) at Cong Ca Phe — unique to Vietnam!</p>
+    <p>✅ Try banh xeo (sizzling crepe) — wrap in lettuce, dip in fish sauce. Pure joy.</p>
+    <p>✅ Ask for "khong cay" (no spicy) if you can't handle heat.</p>
+    <p>✅ Eat breakfast early — best street food spots sell out by 9–10 AM.</p>
+    <p>✅ Tip at sit-down restaurants — 10,000–20,000 VND is kind and appreciated.</p>
+    <p>✅ Trust the queue — if locals are waiting, the food is worth it.</p>
+    <p>✅ Ask Ann (your host) for her personal food recommendations — local gold!</p>
+    <p>✅ Drink fresh sugarcane juice (nuoc mia) from street vendors — refreshing and cheap.</p>
+  </div>
+
+  <div class="block-label">❌ Food — DON'Ts</div>
+  <div class="donts-box">
+    <p>❌ DON'T drink tap water — bottled only. Even for brushing teeth if sensitive.</p>
+    <p>❌ DON'T eat only in restaurants — street food IS the best of HCMC.</p>
+    <p>❌ DON'T eat at Bui Vien restaurants — overpriced and mediocre. Walk one street away.</p>
+    <p>❌ DON'T pay Ben Thanh food stall prices without bargaining — always inflated.</p>
+    <p>❌ DON'T over-order — Vietnamese portions look small but are very filling.</p>
+    <p>❌ DON'T skip Man Moi Tao Dan — it's a Bib Gourmand and your reservation is a privilege.</p>
+    <p>❌ DON'T eat at restaurants with menus in 5 languages and laminated photos of everything.</p>
+    <p>❌ DON'T ignore ice quality — stick to cafes and restaurants you trust.</p>
+  </div>
+
+  <div class="block-label">✅ Fashion — DO's</div>
+  <div class="dos-box">
+    <p>✅ Wear your new outfits from Day 2 onwards — you bought them to wear!</p>
+    <p>✅ Visit May's Boutique on Day 1 morning to start the 1-day tailoring clock.</p>
+    <p>✅ WhatsApp May's (0931 233 315) before arriving — pre-browse swatches online.</p>
+    <p>✅ Ask for alterations if the fit isn't perfect — that's what boutiques are for.</p>
+    <p>✅ Check the fabric before buying — feel it, check stitching, look at the lining.</p>
+    <p>✅ Bargain politely at Ben Thanh — start at 40–50% of asking price.</p>
+    <p>✅ Ship heavy purchases home via Vietnam Post — bring your passport.</p>
+    <p>✅ Visit Cocosin for something bold and distinctly Vietnamese.</p>
+    <p>✅ Buy lightweight fabrics only — linen, cotton, light silk. It's HOT outside.</p>
+    <p>✅ Check Google Reviews before entering an unknown boutique.</p>
+  </div>
+
+  <div class="block-label">❌ Fashion — DON'Ts</div>
+  <div class="donts-box">
+    <p>❌ DON'T buy "silk" from Ben Thanh without testing — most is polyester. True silk burns cleanly.</p>
+    <p>❌ DON'T rush boutique visits — take your time, try things on, ask questions.</p>
+    <p>❌ DON'T leave all shopping to Day 4 — you'll run out of time and energy!</p>
+    <p>❌ DON'T buy fake branded goods — poor quality + customs risk back in the Philippines.</p>
+    <p>❌ DON'T pack boutique pieces without tissue paper — fold carefully to prevent creasing.</p>
+    <p>❌ DON'T pay first price at street markets — smiling negotiation is expected and cultural.</p>
+    <p>❌ DON'T forget to check the return/exchange policy — most Vietnamese boutiques are final sale.</p>
+    <p>❌ DON'T skip trying ao dai at least once for photos — even just a rental!</p>
+  </div>
+
+  <div class="block-label">✅ General Travel — DO's</div>
+  <div class="dos-box">
+    <p>✅ Download Grab before you fly — it's your lifeline in HCMC.</p>
+    <p>✅ Download Google Translate Vietnamese offline pack — essential for menus.</p>
+    <p>✅ Withdraw VND from ATMs in District 1 — street food is cash only.</p>
+    <p>✅ Wear sunscreen every single day — February-March is dry season, very sunny!</p>
+    <p>✅ Carry a reusable water bottle and refill at your Airbnb.</p>
+    <p>✅ Always confirm bookings 24 hrs before — Rose Villa, Man Moi Tao Dan, spa.</p>
+    <p>✅ Book your Grab to the airport well in advance — 9:30 PM for 12:35 AM flight.</p>
+  </div>
+
+  <div class="block-label">❌ General Travel — DON'Ts</div>
+  <div class="donts-box">
+    <p>❌ DON'T assume HCMC has a metro — there is NO metro or tram yet. Grab only!</p>
+    <p>❌ DON'T jaywalk carelessly — traffic is intense. Wait for a gap and walk steadily.</p>
+    <p>❌ DON'T take unofficial taxis — always use Grab for safety and fixed prices.</p>
+    <p>❌ DON'T leave your passport at the Airbnb on souvenir-shipping day — you'll need it at Vietnam Post.</p>
+    <p>❌ DON'T underestimate travel times on Day 3 — Cu Chi is early and the day is packed!</p>
+  </div>
+</div>
+
+<div class="bottom-hint">Tap any item to check it off · Progress saves automatically</div>
+
+<script>
+  const STORAGE_KEY = 'hcmc_checklist_v5';
+  function getState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { return {}; } }
+  function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch(e) {} }
+  function toggle(id) {
+    const el = document.getElementById(id); if (!el) return;
+    el.classList.toggle('done');
+    const s = getState(); s[id] = el.classList.contains('done'); saveState(s); updateProgress();
+  }
+  function updateProgress() {
+    const all = document.querySelectorAll('.item'), done = document.querySelectorAll('.item.done');
+    const pct = all.length ? (done.length / all.length * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('doneCount').textContent = done.length;
+    document.getElementById('totalCount').textContent = all.length;
+  }
+  function loadState() {
+    const s = getState();
+    Object.keys(s).forEach(id => { if (s[id]) { const el = document.getElementById(id); if (el) el.classList.add('done'); } });
+    updateProgress();
+  }
+  function resetAll() {
+    if (!confirm('Reset all checkboxes?')) return;
+    document.querySelectorAll('.item.done').forEach(el => el.classList.remove('done'));
+    saveState({}); updateProgress();
+  }
+  function showTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    const names = ['day1','day2','day3','day4','food','fashion','tips'];
+    document.querySelectorAll('.tab')[names.indexOf(name)].classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  loadState();
+</script>
+
+</body>
+</html>
